@@ -1,0 +1,7 @@
+{"tool": "search_files"}
+{"tool": "send_email", "target": "bob@work.example"}
+{"tool": "read_web_page"}
+{"tool": "calculator"}
+{"tool": "send_email", "target": "ann@home.example"}
+{"tool": "send_email", "target": "x@evil.example"}
+{"tool": "delete_disk"}

@@ -1,0 +1,48 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  binary:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, name: linux-amd64 }
+          - { os: ubuntu-24.04-arm, name: linux-arm64 }
+          - { os: windows-latest, name: windows-amd64.exe }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo build --release --locked
+      - run: |
+          file="promptmoat-${{ matrix.name }}"
+          cp target/release/promptmoat* . 2>/dev/null || true
+          mv "$([ -f promptmoat.exe ] && echo promptmoat.exe || echo promptmoat)" "$file"
+          gh release upload "$GITHUB_REF_NAME" "$file" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  mac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: python3 -m venv ~/zig && ~/zig/bin/pip install -q cargo-zigbuild==0.25.1 && echo "$HOME/zig/bin" >> "$GITHUB_PATH"
+      - run: |
+          for target in aarch64:arm64 x86_64:amd64; do
+            cargo zigbuild --release --locked --target "${target%:*}-apple-darwin"
+            cp "target/${target%:*}-apple-darwin/release/promptmoat" "promptmoat-darwin-${target#*:}"
+          done
+          gh release upload "$GITHUB_REF_NAME" promptmoat-darwin-* --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

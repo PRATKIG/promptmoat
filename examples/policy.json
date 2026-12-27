@@ -1,0 +1,23 @@
+{
+  "tools": {
+    "read_web_page": [
+      "reads_untrusted"
+    ],
+    "read_inbox": [
+      "reads_untrusted",
+      "reads_private"
+    ],
+    "search_files": [
+      "reads_private"
+    ],
+    "calculator": [],
+    "send_email": [
+      "acts"
+    ]
+  },
+  "trusted_targets": {
+    "send_email": [
+      "ann@home.example"
+    ]
+  }
+}
